@@ -1,0 +1,237 @@
+package com.template;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.function.Consumer;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+public class ComputerScheduler {
+
+    static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE, MMM d, h a");
+    static final int OPEN_HOUR = 8, LAST_HOUR = 17;   // bookable start times: 8 AM ... 5 PM
+    static final int DAYS_AHEAD = 7;
+
+    // ---------- Custom hash table (separate chaining) ----------
+    // Used by Scheduler for (1) fast lookup of a booking by queue number and
+    // (2) duplicate checking (same name booking the same date and hour twice).
+    static class HashTable<K, V> {
+        private static class Node<K, V> {
+            final K key;
+            V value;
+            Node<K, V> next;                     // next node in the same bucket (collision chain)
+            Node(K key, V value, Node<K, V> next) { this.key = key; this.value = value; this.next = next; }
+        }
+
+        static final double MAX_LOAD = 0.75;     // rehash when size / capacity goes above this
+
+        private Node<K, V>[] buckets;
+        private int size = 0;
+        private int rehashCount = 0;
+        private int collisionCount = 0;          // inserts that landed in an already-used bucket
+
+        HashTable(int capacity) { buckets = newArray(Math.max(4, capacity)); }
+
+        @SuppressWarnings("unchecked")
+        private Node<K, V>[] newArray(int n) { return (Node<K, V>[]) new Node[n]; }
+
+        // Hash function: spread the bits of hashCode(), then map to a bucket with modulo.
+        private int hash(K key) {
+            int h = key.hashCode();
+            h ^= (h >>> 16);
+            h *= 0x45d9f3b;
+            h ^= (h >>> 16);
+            return h & 0x7fffffff;               // never negative
+        }
+        private int indexFor(K key, int capacity) { return hash(key) % capacity; }
+
+        // Insert a new key or update the value of an existing key. Returns the old value (or null).
+        V put(K key, V value) {
+            int i = indexFor(key, buckets.length);
+            for (Node<K, V> n = buckets[i]; n != null; n = n.next) {
+                if (n.key.equals(key)) { V old = n.value; n.value = value; return old; }   // update
+            }
+            if (buckets[i] != null) collisionCount++;
+            buckets[i] = new Node<>(key, value, buckets[i]);                                 // insert at head of chain
+            size++;
+            if (loadFactor() > MAX_LOAD) rehash();
+            return null;
+        }
+
+        // Search: returns the value, or null when the key is not in the table.
+        V get(K key) {
+            for (Node<K, V> n = buckets[indexFor(key, buckets.length)]; n != null; n = n.next)
+                if (n.key.equals(key)) return n.value;
+            return null;
+        }
+
+        boolean containsKey(K key) {
+            for (Node<K, V> n = buckets[indexFor(key, buckets.length)]; n != null; n = n.next)
+                if (n.key.equals(key)) return true;
+            return false;
+        }
+
+        // Delete: returns the removed value, or null when the key was not found.
+        V remove(K key) {
+            int i = indexFor(key, buckets.length);
+            Node<K, V> prev = null;
+            for (Node<K, V> n = buckets[i]; n != null; prev = n, n = n.next) {
+                if (n.key.equals(key)) {
+                    if (prev == null) buckets[i] = n.next; else prev.next = n.next;
+                    size--;
+                    return n.value;
+                }
+            }
+            return null;
+        }
+
+        // Dynamic rehashing: double the bucket array and place every node again.
+        private void rehash() {
+            Node<K, V>[] old = buckets;
+            buckets = newArray(old.length * 2);
+            for (Node<K, V> head : old) {
+                for (Node<K, V> n = head; n != null; ) {
+                    Node<K, V> next = n.next;
+                    int i = indexFor(n.key, buckets.length);
+                    n.next = buckets[i];
+                    buckets[i] = n;
+                    n = next;
+                }
+            }
+            rehashCount++;
+        }
+
+        void clear() { buckets = newArray(buckets.length); size = 0; }
+
+        int size() { return size; }
+        int capacity() { return buckets.length; }
+        double loadFactor() { return (double) size / buckets.length; }
+        int rehashes() { return rehashCount; }
+        int collisions() { return collisionCount; }
+    }
+
+    // ---------- Data ----------
+    static class Booking {
+        final int number;
+        final String name;
+        final LocalDateTime slot;                // date + hour, e.g. Mon Sep 28, 2 PM
+        int computer = -1;                       // -1 while waiting
+        boolean cancelled = false;
+
+        Booking(int number, String name, LocalDateTime slot) {
+            this.number = number; this.name = name; this.slot = slot;
+        }
+        String label() { return "Q-" + number; }
+        String when()  { return slot.format(WHEN); }
+    }
+
+    // One hour on one date: a row of computers plus its own waiting line
+    static class Slot {
+        final Booking[] computers;
+        final Queue<Booking> waiting = new LinkedList<>();   // FIFO
+        Slot(int pcCount) { computers = new Booking[pcCount]; }
+    }
+
+    // ---------- Logic (no GUI code here) ----------
+    static class Scheduler {
+        private final int pcCount;
+        private final Map<LocalDateTime, Slot> slots = new TreeMap<>();   // kept in time order
+        private final HashTable<Integer, Booking> index = new HashTable<>(8);   // queue number -> booking
+        private final HashTable<String, Booking> active = new HashTable<>(8);   // "name|slot" -> booking (duplicate check)
+        private int nextNumber = 1;
+        Consumer<Booking> onPromoted = b -> {};  // called when a waiting person gets a PC
+
+        Scheduler(int pcCount) { this.pcCount = pcCount; }
+
+        private static String dupKey(String name, LocalDateTime when) {
+            return name.trim().toLowerCase() + "|" + when;
+        }
+
+        // Returns null when this name already has an active booking for the same date and hour.
+        Booking book(String name, LocalDateTime when) {
+            String key = dupKey(name, when);
+            if (active.containsKey(key)) return null;            // duplicate check through the hash table
+
+            Booking b = new Booking(nextNumber++, name, when);
+            index.put(b.number, b);
+            active.put(key, b);
+
+            Slot s = slots.computeIfAbsent(when, k -> new Slot(pcCount));
+            for (int i = 0; i < pcCount; i++) {
+                if (s.computers[i] == null) { s.computers[i] = b; b.computer = i; return b; }
+            }
+            s.waiting.add(b);                    // slot is full: join that slot's line
+            return b;
+        }
+
+        void cancel(Booking b) {
+            if (b.cancelled) return;
+            b.cancelled = true;
+            index.remove(b.number);
+            active.remove(dupKey(b.name, b.slot));
+            Slot s = slots.get(b.slot);
+            if (s == null) return;
+            if (b.computer < 0) { s.waiting.remove(b); return; }
+            int pc = b.computer;
+            s.computers[pc] = null;
+            b.computer = -1;
+            Booking next = s.waiting.poll();     // first in line gets the freed PC
+            if (next != null) { s.computers[pc] = next; next.computer = pc; onPromoted.accept(next); }
+        }
+
+        Booking[] computers(LocalDateTime when) {
+            Slot s = slots.get(when);
+            return s == null ? new Booking[pcCount] : s.computers.clone();
+        }
+
+        int position(Booking b) {
+            Slot s = slots.get(b.slot);
+            return s == null ? 0 : new ArrayList<>(s.waiting).indexOf(b) + 1;
+        }
+
+        List<Booking> all() {
+            List<Booking> list = new ArrayList<>();
+            for (Slot s : slots.values()) {
+                for (Booking b : s.computers) if (b != null) list.add(b);
+                list.addAll(s.waiting);
+            }
+            return list;
+        }
+
+        // Lookup by queue number through the hash table (average constant time).
+        Booking find(int number) { return index.get(number); }
+
+        String indexStats() {
+            return String.format("Booking index (hash table): %d entries | capacity %d | load factor %.2f | rehashes %d | collisions %d",
+                    index.size(), index.capacity(), index.loadFactor(), index.rehashes(), index.collisions());
+        }
+
+        void reset() {                                   // staff only
+            slots.clear(); index.clear(); active.clear(); nextNumber = 1;
+        }
+    }
+
+    // ---------- Application: loads the screens from scheduler.fxml ----------
+    public static class App extends Application {
+        public App() { }                         // JavaFX needs a public no-argument constructor
+
+        @Override
+        public void start(Stage stage) throws Exception {
+            java.net.URL fxml = ComputerScheduler.class.getResource("/scheduler.fxml");
+            if (fxml == null) throw new IllegalStateException("scheduler.fxml was not found next to the compiled classes.");
+            Parent root = FXMLLoader.load(fxml);   // creates SchedulerController and fills its @FXML fields
+            stage.setTitle("Campus Computer Scheduler");
+            stage.setScene(new Scene(root));
+            stage.show();
+        }
+    }
+
+    public static void main(String[] args) {
+        Application.launch(App.class, args);
+    }
+}
