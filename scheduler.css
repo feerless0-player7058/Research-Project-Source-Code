@@ -1,0 +1,498 @@
+.root {
+    /* palette (taken from the screenshot) */
+    -c-navy-dark:   #0a2358;   /* header start, footer */
+    -c-navy:        #12327a;   /* header middle, headings */
+    -c-blue:        #1f4e9c;   /* buttons, focus */
+    -c-blue-light:  #2c5fb8;   /* header end, button hover */
+    -c-sky:         #dbe6f8;   /* booked PC, info pill */
+    -c-sky-border:  #c5d6f2;
+    -c-page:        #e9edf6;   /* page background */
+    -c-card:        #ffffff;
+    -c-free:        #f8f9fc;   /* free PC */
+    -c-line:        #d5dbe8;   /* borders */
+    -c-text:        #16243f;
+    -c-muted:       #5b6b8a;
+    -c-gold:        #f2b01e;   /* thin accent line + active tab underline */
+    -c-danger:      #b3261e;
+
+    /* make the built-in controls follow the palette */
+    -fx-base: -c-page;
+    -fx-background: -c-page;
+    -fx-control-inner-background: -c-card;
+    -fx-accent: -c-blue;
+    -fx-focus-color: -c-blue;
+    -fx-faint-focus-color: transparent;
+    -fx-text-base-color: -c-text;
+
+    -fx-font-family: "Segoe UI", "Helvetica Neue", "DejaVu Sans", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: -c-page;
+}
+
+.label {
+    -fx-text-fill: -c-text;
+}
+
+/* ---------- Header ---------- */
+
+.app-header {
+    -fx-background-color: linear-gradient(to right, -c-navy-dark, -c-navy 50%, -c-blue-light);
+    -fx-padding: 10 16 9 16;
+    -fx-spacing: 1;
+}
+
+.app-org {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.app-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.app-subtitle {
+    -fx-font-size: 10px;
+    -fx-text-fill: #cfdcf5;
+}
+
+/* thin gold line under the header */
+.accent-strip {
+    -fx-background-color: -c-gold;
+    -fx-min-height: 3;
+    -fx-pref-height: 3;
+    -fx-max-height: 3;
+}
+
+/* ---------- Footer ---------- */
+
+.app-footer {
+    -fx-background-color: -c-navy-dark;
+    -fx-padding: 8 16 8 16;
+}
+
+.footer-text {
+    -fx-font-size: 10px;
+    -fx-text-fill: #dbe6f8;
+}
+
+/* ---------- Tabs ---------- */
+
+.tab-pane {
+    -fx-tab-min-width: 60;
+    -fx-background-color: -c-page;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.tab-pane > .tab-header-area {
+    -fx-padding: 0 0 0 8;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(10, 35, 88, 0.12), 4, 0, 0, 1);
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent transparent transparent transparent;
+    -fx-border-width: 0 0 3 0;
+    -fx-padding: 6 14 5 14;
+    -fx-cursor: hand;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: #f2f5fb;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -c-gold transparent;
+}
+
+.tab .tab-label {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.tab:selected .tab-label {
+    -fx-text-fill: -c-navy;
+}
+
+.tab:selected .focus-indicator {
+    -fx-border-width: 0;
+}
+
+.tab-pane > .tab-content-area {
+    -fx-background-color: -c-page;
+}
+
+.tab-page {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Cards and text ---------- */
+
+.card {
+    -fx-background-color: -c-card;
+    -fx-background-radius: 8;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 12;
+    -fx-effect: dropshadow(gaussian, rgba(10, 35, 88, 0.08), 6, 0, 0, 1);
+}
+
+.page-title {
+    -fx-text-fill: -c-navy;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.page-subtitle {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 11px;
+}
+
+.field-label {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+
+.section-title {
+    -fx-text-fill: -c-navy;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* status text in the Waiting tab (Text nodes use -fx-fill) */
+.status-text {
+    -fx-fill: -c-text;
+    -fx-font-size: 14px;
+}
+
+.status-strong {
+    -fx-fill: -c-navy;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.text-flow {
+    -fx-line-spacing: 6;
+}
+
+/* ---------- Inputs ---------- */
+
+.text-field {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-text-fill: -c-text;
+    -fx-prompt-text-fill: #9aa7c0;
+    -fx-highlight-fill: -c-sky;
+    -fx-highlight-text-fill: -c-text;
+    -fx-padding: 7 9 7 9;
+}
+
+.text-field:hover {
+    -fx-border-color: #9db3de;
+}
+
+.text-field:focused {
+    -fx-border-color: -c-blue;
+    -fx-border-width: 1.5;
+}
+
+.combo-box-base,
+.combo-box-base:hover,
+.combo-box-base:focused,
+.combo-box-base:showing {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 2 0 2 2;
+}
+
+.combo-box-base:hover {
+    -fx-border-color: #9db3de;
+}
+
+.combo-box-base:focused,
+.combo-box-base:showing {
+    -fx-border-color: -c-blue;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-text;
+}
+
+.combo-box-base > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0 9 0 5;
+}
+
+.combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: -c-muted;
+}
+
+.combo-box-popup > .list-view {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-border-color: -c-line;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(10, 35, 88, 0.22), 10, 0.1, 0, 3);
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: white;
+    -fx-text-fill: -c-text;
+    -fx-padding: 6 12 6 12;
+}
+
+.combo-box-popup .list-cell:filled:hover {
+    -fx-background-color: -c-sky;
+}
+
+.combo-box-popup .list-cell:filled:selected,
+.combo-box-popup .list-cell:filled:selected:hover {
+    -fx-background-color: -c-blue;
+    -fx-text-fill: white;
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+    -fx-background-color: -c-blue;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-border-width: 1.5;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 22 8 22;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -c-blue-light;
+    -fx-text-fill: white;
+}
+
+.button:pressed {
+    -fx-background-color: -c-navy;
+    -fx-text-fill: white;
+}
+
+.button:focused {
+    -fx-border-color: -c-gold;
+}
+
+/* main call-to-action (same navy blue as the screenshot's Book button) */
+.button-primary {
+    -fx-background-color: -c-blue;
+    -fx-text-fill: white;
+}
+
+.button-primary:hover {
+    -fx-background-color: -c-blue-light;
+}
+
+.button-primary:pressed {
+    -fx-background-color: -c-navy;
+}
+
+/* outlined, quieter button */
+.button-ghost {
+    -fx-background-color: white;
+    -fx-border-color: -c-blue;
+    -fx-text-fill: -c-blue;
+}
+
+.button-ghost:hover {
+    -fx-background-color: -c-sky;
+    -fx-text-fill: -c-navy;
+}
+
+.button-ghost:pressed {
+    -fx-background-color: -c-sky-border;
+    -fx-text-fill: -c-navy;
+}
+
+/* destructive actions */
+.button-danger {
+    -fx-background-color: -c-danger;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+}
+
+.button-danger:hover {
+    -fx-background-color: derive(-c-danger, 15%);
+}
+
+.button-danger:pressed {
+    -fx-background-color: derive(-c-danger, -15%);
+}
+
+/* default (Enter) button inside dialogs */
+.dialog-pane .button:default {
+    -fx-background-color: -c-blue;
+    -fx-text-fill: white;
+}
+
+/* ---------- Computer grid (Book tab) ---------- */
+
+.pc-card {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+    -fx-text-fill: -c-text;
+    -fx-padding: 8;
+}
+
+.pc-free {
+    -fx-background-color: -c-free;
+    -fx-border-color: -c-line;
+    -fx-text-fill: -c-text;
+}
+
+.pc-free:hover {
+    -fx-background-color: white;
+    -fx-border-color: -c-blue;
+}
+
+.pc-taken {
+    -fx-background-color: -c-sky;
+    -fx-border-color: -c-sky-border;
+    -fx-text-fill: -c-navy;
+}
+
+/* "x of 6 computers free" bar under the grid */
+.slot-info {
+    -fx-background-color: -c-sky;
+    -fx-background-radius: 6;
+    -fx-text-fill: -c-navy;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14 8 14;
+}
+
+.slot-info.slot-full {
+    -fx-background-color: #fbe3e1;
+    -fx-text-fill: -c-danger;
+}
+
+/* ---------- Staff list ---------- */
+
+.text-area {
+    -fx-control-inner-background: white;
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: -c-text;
+    -fx-font-family: "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 13px;
+    -fx-highlight-fill: -c-sky;
+    -fx-highlight-text-fill: -c-text;
+}
+
+.text-area:focused {
+    -fx-border-color: -c-blue;
+}
+
+.text-area .scroll-pane,
+.text-area .scroll-pane .viewport,
+.text-area .content {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+.text-area .content {
+    -fx-padding: 6 8 6 8;
+}
+
+/* ---------- Scroll bars ---------- */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -c-sky-border;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #9db3de;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: " ";
+}
+
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Dialogs (alerts, PIN, queue number) ---------- */
+
+.dialog-pane {
+    -fx-background-color: white;
+    -fx-border-color: -c-gold;
+    -fx-border-width: 0 0 0 4;
+}
+
+.dialog-pane > .content.label {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 14px;
+    -fx-padding: 12 16 8 16;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: -c-sky;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-text-fill: -c-navy;
+    -fx-font-weight: bold;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-background-color: transparent;
+}

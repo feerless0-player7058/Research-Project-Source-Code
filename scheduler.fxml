@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.TextFlow?>
+
+<!-- Campus Computer Library: Book, Waiting, and Staff screens. Behavior is in SchedulerController.java.
+     Look and feel is in scheduler.css (keep it in the same folder as this file). -->
+<BorderPane fx:id="rootPane" prefWidth="580.0" prefHeight="560.0"
+            xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.template.SchedulerController">
+    <stylesheets>
+        <URL value="@scheduler.css"/>
+    </stylesheets>
+
+    <!-- ===== Header ===== -->
+    <top>
+        <VBox>
+            <VBox styleClass="app-header">
+                <Label styleClass="app-org" text="UNIVERSITY OF NEGROS OCCIDENTAL - RECOLETOS, INC."/>
+                <Label styleClass="app-title" text="Campus Computer Library"/>
+                <Label styleClass="app-subtitle" text="Workstation Booking System  |  College of Information Technology"/>
+            </VBox>
+            <Region styleClass="accent-strip"/>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE">
+            <tabs>
+
+                <!-- ===== Book ===== -->
+                <Tab text="Book">
+                    <content>
+                        <VBox styleClass="tab-page" spacing="10.0">
+                            <padding><Insets top="14.0" right="16.0" bottom="14.0" left="16.0"/></padding>
+
+                            <VBox spacing="2.0">
+                                <Label styleClass="page-title" text="Book a Computer"/>
+                                <Label styleClass="page-subtitle" wrapText="true"
+                                       text="Choose a date and a one-hour start time. The system assigns the first available computer to you automatically."/>
+                            </VBox>
+
+                            <!-- name, date, time and Book button on one row -->
+                            <HBox styleClass="card" spacing="12.0" alignment="BOTTOM_LEFT">
+                                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="field-label" text="YOUR NAME"/>
+                                    <TextField fx:id="nameField" promptText="Enter your name"/>
+                                </VBox>
+                                <VBox spacing="4.0">
+                                    <Label styleClass="field-label" text="DATE"/>
+                                    <ComboBox fx:id="dateBox" prefWidth="125.0"/>
+                                </VBox>
+                                <VBox spacing="4.0">
+                                    <Label styleClass="field-label" text="TIME"/>
+                                    <ComboBox fx:id="hourBox" prefWidth="85.0"/>
+                                </VBox>
+                                <Button text="Book" styleClass="button-primary" onAction="#onBook"/>
+                            </HBox>
+
+                            <!-- availability card: title, 3 x 2 grid, summary bar -->
+                            <VBox styleClass="card" spacing="10.0">
+                                <Label styleClass="section-title" text="Computer availability for the selected date and time"/>
+                                <GridPane hgap="8.0" vgap="8.0">
+                                    <columnConstraints>
+                                        <ColumnConstraints percentWidth="33.3"/>
+                                        <ColumnConstraints percentWidth="33.3"/>
+                                        <ColumnConstraints percentWidth="33.4"/>
+                                    </columnConstraints>
+                                    <rowConstraints>
+                                        <RowConstraints minHeight="56.0" prefHeight="56.0"/>
+                                        <RowConstraints minHeight="56.0" prefHeight="56.0"/>
+                                    </rowConstraints>
+                                    <Label fx:id="pc0" styleClass="pc-card, pc-free" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS"
+                                           alignment="CENTER" textAlignment="CENTER" wrapText="true" maxWidth="1.7976931348623157E308" maxHeight="1.7976931348623157E308"/>
+                                    <Label fx:id="pc1" styleClass="pc-card, pc-free" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS"
+                                           alignment="CENTER" textAlignment="CENTER" wrapText="true" maxWidth="1.7976931348623157E308" maxHeight="1.7976931348623157E308"/>
+                                    <Label fx:id="pc2" styleClass="pc-card, pc-free" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS"
+                                           alignment="CENTER" textAlignment="CENTER" wrapText="true" maxWidth="1.7976931348623157E308" maxHeight="1.7976931348623157E308"/>
+                                    <Label fx:id="pc3" styleClass="pc-card, pc-free" GridPane.columnIndex="0" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS"
+                                           alignment="CENTER" textAlignment="CENTER" wrapText="true" maxWidth="1.7976931348623157E308" maxHeight="1.7976931348623157E308"/>
+                                    <Label fx:id="pc4" styleClass="pc-card, pc-free" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS"
+                                           alignment="CENTER" textAlignment="CENTER" wrapText="true" maxWidth="1.7976931348623157E308" maxHeight="1.7976931348623157E308"/>
+                                    <Label fx:id="pc5" styleClass="pc-card, pc-free" GridPane.columnIndex="2" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS"
+                                           alignment="CENTER" textAlignment="CENTER" wrapText="true" maxWidth="1.7976931348623157E308" maxHeight="1.7976931348623157E308"/>
+                                </GridPane>
+                                <Label fx:id="slotInfo" styleClass="slot-info" text=" " alignment="CENTER" maxWidth="1.7976931348623157E308"/>
+                            </VBox>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <!-- ===== Waiting ===== -->
+                <Tab text="Waiting">
+                    <content>
+                        <VBox styleClass="tab-page" spacing="12.0">
+                            <padding><Insets top="14.0" right="16.0" bottom="14.0" left="16.0"/></padding>
+                            <Label styleClass="page-title" text="Your Booking"/>
+                            <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                                <TextFlow fx:id="myStatus" VBox.vgrow="ALWAYS"/>
+                            </VBox>
+                            <Button text="Cancel booking" styleClass="button-ghost" maxWidth="1.7976931348623157E308" onAction="#onCancelMine"/>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <!-- ===== Staff ===== -->
+                <Tab text="Staff">
+                    <content>
+                        <VBox styleClass="tab-page" spacing="12.0">
+                            <padding><Insets top="14.0" right="16.0" bottom="14.0" left="16.0"/></padding>
+                            <Label styleClass="page-title" text="All Bookings"/>
+                            <TextArea fx:id="staffList" editable="false" VBox.vgrow="ALWAYS"/>
+                            <HBox alignment="CENTER" spacing="10.0">
+                                <Button text="Cancel a booking" styleClass="button-ghost" HBox.hgrow="ALWAYS" maxWidth="1.7976931348623157E308" onAction="#onStaffCancel"/>
+                                <Button text="Reset all" styleClass="button-danger" HBox.hgrow="ALWAYS" maxWidth="1.7976931348623157E308" onAction="#onStaffReset"/>
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Tab>
+
+            </tabs>
+        </TabPane>
+    </center>
+
+    <!-- ===== Footer ===== -->
+    <bottom>
+        <HBox styleClass="app-footer">
+            <Label styleClass="footer-text" text="College of Information Technology  |  Campus Computer Library Workstation Booking System"/>
+        </HBox>
+    </bottom>
+</BorderPane>
